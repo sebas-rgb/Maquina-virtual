@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supabase Users Form</title>
+    <style>
+      body { font-family: Segoe UI, Arial, sans-serif; margin: 20px; }
+      form { display: grid; gap: 10px; max-width: 760px; }
+      .row { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(200px, 1fr)); }
+      label { display: grid; gap: 4px; font-size: 14px; }
+      input, textarea { padding: 8px; }
+      button { width: fit-content; padding: 8px 16px; }
+      .error { color: #b91c1c; }
+      .ok { color: #166534; }
+      table { margin-top: 20px; border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      pre { margin: 0; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Create user</h1>
+
+    <form id="userForm">
+      <div class="row">
+        <label>first_name<input name="first_name" required /></label>
+        <label>last_name<input name="last_name" required /></label>
+      </div>
+
+      <div class="row">
+        <label>email<input name="email" type="email" required /></label>
+        <label>salary<input name="salary" type="number" step="0.01" required /></label>
+      </div>
+
+      <div class="row">
+        <label>birth_date<input name="birth_date" type="date" required /></label>
+        <label>hire_date<input name="hire_date" type="date" required /></label>
+      </div>
+
+      <label>
+        <input name="is_active" type="checkbox" checked />
+        is_active
+      </label>
+
+      <label>
+        contact_info (JSON)
+        <textarea name="contact_info" rows="4" placeholder='{"phone":"+57...","address":"..."}'></textarea>
+      </label>
+
+      <button type="submit">Save user</button>
+      <p id="status"></p>
+    </form>
+
+    <h2>usuarios</h2>
+    <button id="reloadBtn" type="button">Reload</button>
+    <div id="table"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
