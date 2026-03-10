@@ -1,59 +1,478 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Supabase Users Form</title>
+    <title>User Control Center</title>
     <style>
-      body { font-family: Segoe UI, Arial, sans-serif; margin: 20px; }
-      form { display: grid; gap: 10px; max-width: 760px; }
-      .row { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(200px, 1fr)); }
-      label { display: grid; gap: 4px; font-size: 14px; }
-      input, textarea { padding: 8px; }
-      button { width: fit-content; padding: 8px 16px; }
-      .error { color: #b91c1c; }
-      .ok { color: #166534; }
-      table { margin-top: 20px; border-collapse: collapse; width: 100%; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      pre { margin: 0; white-space: pre-wrap; }
+      :root {
+        --bg: #08111f;
+        --bg-soft: rgba(10, 18, 33, 0.78);
+        --panel: rgba(11, 22, 40, 0.84);
+        --panel-border: rgba(148, 163, 184, 0.18);
+        --text: #e5eefb;
+        --muted: #93a4bf;
+        --accent: #5eead4;
+        --accent-strong: #22c55e;
+        --accent-warm: #f59e0b;
+        --danger: #f87171;
+        --shadow: 0 24px 70px rgba(2, 6, 23, 0.45);
+        --radius: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(34, 197, 94, 0.18), transparent 28%),
+          radial-gradient(circle at top right, rgba(94, 234, 212, 0.2), transparent 32%),
+          linear-gradient(145deg, #020617 0%, #0b1324 48%, #132238 100%);
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: auto;
+        width: 22rem;
+        height: 22rem;
+        border-radius: 999px;
+        filter: blur(90px);
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      body::before {
+        top: -6rem;
+        right: -8rem;
+        background: rgba(94, 234, 212, 0.35);
+      }
+
+      body::after {
+        bottom: -9rem;
+        left: -5rem;
+        background: rgba(245, 158, 11, 0.28);
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 32px auto;
+        display: grid;
+        gap: 24px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--bg-soft);
+        backdrop-filter: blur(18px);
+        border: 1px solid var(--panel-border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: 32px;
+        display: grid;
+        gap: 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(94, 234, 212, 0.12);
+        color: var(--accent);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
+        gap: 24px;
+        align-items: end;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 5vw, 4.4rem);
+        line-height: 0.95;
+        letter-spacing: -0.05em;
+        max-width: 10ch;
+      }
+
+      .hero-copy p {
+        margin-top: 14px;
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .stats {
+        display: grid;
+        gap: 14px;
+      }
+
+      .stat-card {
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(8, 17, 31, 0.72));
+        border: 1px solid rgba(148, 163, 184, 0.14);
+      }
+
+      .stat-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .stat-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.7rem;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
+        gap: 24px;
+      }
+
+      .panel {
+        padding: 28px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .panel-head p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      form {
+        display: grid;
+        gap: 16px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.75);
+        color: var(--text);
+        padding: 14px 16px;
+        font: inherit;
+        transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #64748b;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: rgba(94, 234, 212, 0.65);
+        box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.12);
+        transform: translateY(-1px);
+      }
+
+      textarea {
+        min-height: 132px;
+        resize: vertical;
+      }
+
+      .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.58);
+        color: var(--text);
+      }
+
+      .checkbox input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent-strong);
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 13px 20px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, var(--accent), #2dd4bf);
+        color: #042f2e;
+        box-shadow: 0 16px 30px rgba(45, 212, 191, 0.2);
+      }
+
+      .ghost-btn {
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--text);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      #status {
+        min-height: 1.4em;
+        font-size: 0.95rem;
+      }
+
+      .error {
+        color: var(--danger);
+      }
+
+      .ok {
+        color: #86efac;
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        background: rgba(2, 6, 23, 0.35);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+      }
+
+      th,
+      td {
+        padding: 14px 16px;
+        text-align: left;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(15, 23, 42, 0.75);
+      }
+
+      tr:hover td {
+        background: rgba(148, 163, 184, 0.05);
+      }
+
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-family: Consolas, "Courier New", monospace;
+        color: #cbd5e1;
+      }
+
+      .footer-note {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 960px) {
+        .hero-grid,
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 20px, 100%);
+          margin: 20px auto;
+        }
+
+        .hero,
+        .panel {
+          padding: 22px;
+          border-radius: 22px;
+        }
+
+        .row {
+          grid-template-columns: 1fr;
+        }
+
+        .panel-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        h1 {
+          max-width: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <h1>Create user</h1>
+    <main class="shell">
+      <section class="hero">
+        <span class="eyebrow">Supabase Workspace</span>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>Build and manage your user directory.</h1>
+            <p>
+              Capture user details, salary data, and structured contact info in one clean interface.
+              The layout keeps data entry simple while giving the records area a clearer dashboard feel.
+            </p>
+          </div>
+          <div class="stats">
+            <article class="stat-card">
+              <span>Mode</span>
+              <strong>Live Insert</strong>
+            </article>
+            <article class="stat-card">
+              <span>Schema</span>
+              <strong>public.usuarios</strong>
+            </article>
+          </div>
+        </div>
+      </section>
 
-    <form id="userForm">
-      <div class="row">
-        <label>first_name<input name="first_name" required /></label>
-        <label>last_name<input name="last_name" required /></label>
-      </div>
+      <section class="content">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Create user</h2>
+              <p>Fill in the fields below to add a new record.</p>
+            </div>
+          </div>
 
-      <div class="row">
-        <label>email<input name="email" type="email" required /></label>
-        <label>salary<input name="salary" type="number" step="0.01" required /></label>
-      </div>
+          <form id="userForm">
+            <div class="row">
+              <label>
+                First name
+                <input name="first_name" placeholder="Ada" required />
+              </label>
+              <label>
+                Last name
+                <input name="last_name" placeholder="Lovelace" required />
+              </label>
+            </div>
 
-      <div class="row">
-        <label>birth_date<input name="birth_date" type="date" required /></label>
-        <label>hire_date<input name="hire_date" type="date" required /></label>
-      </div>
+            <div class="row">
+              <label>
+                Email
+                <input name="email" type="email" placeholder="name@example.com" required />
+              </label>
+              <label>
+                Salary
+                <input name="salary" type="number" step="0.01" placeholder="4200.00" required />
+              </label>
+            </div>
 
-      <label>
-        <input name="is_active" type="checkbox" checked />
-        is_active
-      </label>
+            <div class="row">
+              <label>
+                Birth date
+                <input name="birth_date" type="date" required />
+              </label>
+              <label>
+                Hire date
+                <input name="hire_date" type="date" required />
+              </label>
+            </div>
 
-      <label>
-        contact_info (JSON)
-        <textarea name="contact_info" rows="4" placeholder='{"phone":"+57...","address":"..."}'></textarea>
-      </label>
+            <label class="checkbox">
+              <input name="is_active" type="checkbox" checked />
+              <span>Active user</span>
+            </label>
 
-      <button type="submit">Save user</button>
-      <p id="status"></p>
-    </form>
+            <label>
+              Contact info (JSON)
+              <textarea
+                name="contact_info"
+                rows="4"
+                placeholder='{"phone":"+57 300 000 0000","address":"Bogota, Colombia"}'
+              ></textarea>
+            </label>
 
-    <h2>usuarios</h2>
-    <button id="reloadBtn" type="button">Reload</button>
-    <div id="table"></div>
+            <div class="actions">
+              <button class="primary-btn" type="submit">Save user</button>
+              <p id="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Usuarios</h2>
+              <p>Review the most recent rows from the database.</p>
+            </div>
+            <button id="reloadBtn" class="ghost-btn" type="button">Reload data</button>
+          </div>
+
+          <div class="table-wrap">
+            <div id="table"></div>
+          </div>
+          <p class="footer-note">Tip: JSON contact info will render more clearly in the table below.</p>
+        </div>
+      </section>
+    </main>
 
     <script src="/app.js"></script>
   </body>
